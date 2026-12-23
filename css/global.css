@@ -1,0 +1,106 @@
+:root {
+  --ink: #16352c;
+  --muted: #66766f;
+  --paper: #f6f7f2;
+  --surface: #ffffff;
+  --line: #dfe4dc;
+  --green: #173d32;
+  --lime: #d7ed76;
+  --gold: #e6bd66;
+  --danger: #a44242;
+  --radius: 8px;
+  --shadow: 0 18px 50px rgba(34, 64, 53, 0.12);
+}
+
+[data-theme="dark"] {
+  --ink: #edf3ec;
+  --muted: #aebbb4;
+  --paper: #111713;
+  --surface: #19221d;
+  --line: #303c35;
+  --green: #c9dfa0;
+  --lime: #b8d45e;
+  --shadow: 0 18px 50px rgba(0, 0, 0, 0.24);
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  min-width: 320px;
+  color: var(--ink);
+  background: var(--paper);
+  font-family: "Aptos", "Segoe UI", sans-serif;
+  letter-spacing: 0;
+}
+button, input, select, textarea { font: inherit; }
+button, a { -webkit-tap-highlight-color: transparent; }
+a { color: inherit; }
+
+.site-header {
+  height: 82px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 28px;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+}
+.brand-mark {
+  width: 43px;
+  height: 43px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--green);
+  color: var(--lime);
+  font-size: 13px;
+  font-weight: 800;
+}
+.brand > span:last-child { display: grid; line-height: 1; }
+.brand strong { font-size: 15px; }
+.brand small { margin-top: 5px; font-size: 9px; letter-spacing: 2.4px; }
+.header-actions { display: flex; align-items: center; gap: 10px; }
+.icon-button {
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+}
+.button {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 0 18px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  text-decoration: none;
+  font-weight: 750;
+  cursor: pointer;
+  transition: 180ms ease;
+}
+.button-secondary { border-color: var(--line); background: var(--surface); }
+.button-primary { background: var(--lime); color: #173d32; }
+.button-primary:hover, .button-secondary:hover { transform: translateY(-2px); }
+.text-link { font-weight: 700; text-underline-offset: 5px; }
+.site-footer {
+  max-width: 1184px;
+  margin: 0 auto;
+  padding: 28px 0;
+  display: flex;
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 13px;
+}

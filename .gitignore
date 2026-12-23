@@ -1,0 +1,17 @@
+# Local environment and secrets
+.env
+.env.*
+*.local
+*.pem
+*.key
+credentials.json
+secrets.json
+
+# Python local environment
+.venv/
+__pycache__/
+
+# OS/editor files
+.DS_Store
+Thumbs.db
+.vscode/
