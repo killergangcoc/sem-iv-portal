@@ -1,3 +1,20 @@
-// Intentionally empty in Phase 1.
-// Phase 2 will load the browser-compatible Supabase SDK and initialize
-// the public Supabase client from window.SEM4_CONFIG.
+(() => {
+	const config = window.SEM4_CONFIG || {};
+	const sdk = window.supabase;
+	const hasPublicConfig = typeof config.supabaseUrl === "string" &&
+		config.supabaseUrl.trim() !== "" &&
+		typeof config.supabaseAnonKey === "string" &&
+		config.supabaseAnonKey.trim() !== "";
+
+	window.SEM4_SUPABASE = null;
+
+	if (!hasPublicConfig || !sdk || typeof sdk.createClient !== "function") return;
+
+	window.SEM4_SUPABASE = sdk.createClient(config.supabaseUrl, config.supabaseAnonKey, {
+		auth: {
+			autoRefreshToken: true,
+			detectSessionInUrl: false,
+			persistSession: true
+		}
+	});
+})();

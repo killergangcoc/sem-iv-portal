@@ -66,6 +66,10 @@
 .password-toggle { border: 0; background: transparent; color: var(--muted); font-size: 12px; cursor: pointer; }
 .field-error { min-height: 16px; display: block; margin-top: 5px; color: var(--danger); font-size: 12px; }
 .auth-submit { width: 100%; margin-top: 2px; background: var(--green); color: var(--lime); }
+.auth-submit:disabled { opacity: 0.65; cursor: wait; }
+.auth-feedback { min-height: 20px; margin: 12px 0 0; font-size: 13px; }
+.auth-feedback.is-error { color: var(--danger); }
+.auth-feedback.is-success { color: var(--green); }
 [data-theme="dark"] .auth-submit { background: var(--lime); color: #173d32; }
 .privacy-note { margin: 18px 0 0; color: var(--muted); font-size: 11px; line-height: 1.55; }
 .auth-visual {

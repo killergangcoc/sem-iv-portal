@@ -10,6 +10,8 @@
   <link rel="stylesheet" href="css/auth.css">
   <link rel="stylesheet" href="css/responsive.css">
   <script src="js/config.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.102.0" defer></script>
+  <script src="js/supabase.js" defer></script>
   <script src="js/utils.js" defer></script>
   <script src="js/auth.js" defer></script>
 </head>
@@ -35,13 +37,12 @@
 
       <div class="configuration-note" id="configuration-note" role="status">
         <strong>Setup required</strong>
-        <span>Supabase configuration is not present yet.</span>
+        <span>Supabase authentication configuration is not present yet.</span>
       </div>
 
       <form id="login-form" novalidate>
-        <input type="hidden" id="account-role" name="role" value="student">
         <div class="field">
-          <label for="user-id">User ID</label>
+          <label for="user-id" id="user-id-label">Student ID</label>
           <input id="user-id" name="userId" type="text" autocomplete="username" placeholder="SEM4-2026-001" required>
           <span class="field-error" id="user-id-error"></span>
         </div>
@@ -53,10 +54,11 @@
           <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
           <span class="field-error" id="password-error"></span>
         </div>
-        <button class="button auth-submit" type="submit">Sign in <span aria-hidden="true">→</span></button>
+        <button class="button auth-submit" id="auth-submit" type="submit">Sign in <span aria-hidden="true">→</span></button>
+        <p class="auth-feedback" id="auth-feedback" role="status" aria-live="polite"></p>
       </form>
 
-      <p class="privacy-note">Login and device activity logging is planned functionality for when the backend is implemented. It is not active in this Phase 1 prototype. No hardware identifiers or passwords are stored in this prototype.</p>
+      <p class="privacy-note">Student accounts are provisioned by administrators. Passwords are sent only over HTTPS and are not stored by this site. Your Supabase session is kept in this browser.</p>
     </section>
 
     <aside class="auth-visual" aria-label="SEM IV Portal information">

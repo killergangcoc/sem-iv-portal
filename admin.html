@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#173d32">
+  <title>Admin dashboard | SEM IV PORTAL</title>
+  <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <script src="js/config.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.102.0" defer></script>
+  <script src="js/supabase.js" defer></script>
+  <script src="js/utils.js" defer></script>
+  <script src="js/admin.js" defer></script>
+</head>
+<body class="portal-page">
+  <header class="portal-header">
+    <a class="brand" href="index.html" aria-label="SEM IV PORTAL home">
+      <span class="brand-mark" aria-hidden="true">S4</span>
+      <span><strong>SEM IV</strong><small>PORTAL</small></span>
+    </a>
+    <div class="portal-header-actions">
+      <span class="portal-user" id="portal-user">Loading account</span>
+      <button class="icon-button theme-toggle" type="button" aria-label="Switch theme" title="Switch theme">◐</button>
+      <button class="button button-secondary" id="signout-button" type="button">Sign out</button>
+    </div>
+  </header>
+  <main class="portal-shell">
+    <aside class="portal-sidebar" aria-label="Admin navigation">
+      <p class="eyebrow">Administration</p>
+      <h1>Portal</h1>
+      <nav class="admin-nav" aria-label="Admin sections">
+        <button class="admin-nav-button active" data-section="students" type="button">Students</button>
+        <button class="admin-nav-button" data-section="subjects" type="button">Subjects</button>
+        <button class="admin-nav-button" data-section="enrollment" type="button">Enrollment</button>
+        <button class="admin-nav-button" data-section="folders" type="button">Folders</button>
+        <button class="admin-nav-button" data-section="resources" type="button">Resources</button>
+        <button class="admin-nav-button" data-section="announcements" type="button">Announcements</button>
+        <button class="admin-nav-button" data-section="activity" type="button">Activity</button>
+      </nav>
+    </aside>
+    <section class="portal-main" id="admin-main">
+      <div id="section-students" class="admin-section">
+        <div class="portal-title-row">
+          <div>
+            <p class="eyebrow">Student management</p>
+            <h2>Students</h2>
+          </div>
+          <button class="button button-primary" id="btn-create-student" type="button">Create student <span aria-hidden="true">→</span></button>
+        </div>
+        <div style="margin-top:16px;">
+          <input id="student-search" type="search" placeholder="Search by Student ID or name" autocomplete="off" style="width:min(320px,40vw); min-height:42px; padding:0 12px; border:1px solid var(--line); border-radius:5px; background:var(--surface); color:var(--ink); margin-bottom:8px; display:block;">
+          <label style="font-size:12px; color:var(--muted); margin-right:8px;">Status:</label>
+          <select id="student-status-filter" style="min-height:42px; padding:0 12px; border:1px solid var(--line); border-radius:5px; background:var(--surface); color:var(--ink); margin-bottom:8px; display:block;">
+            <option value="">All</option>
+            <option value="pending">Pending</option>
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+          </select>
+        </div>
+        <p class="portal-message" id="students-message" role="status">Loading students...</p>
+        <div id="students-list"></div>
+      </div>
+      <div id="section-subjects" class="admin-section" hidden>
+        <div class="portal-title-row">
+          <div>
+            <p class="eyebrow">Subject management</p>
+            <h2>Subjects</h2>
+          </div>
+          <button class="button button-primary" id="btn-create-subject" type="button">Create subject <span aria-hidden="true">→</span></button>
+        </div>
+        <p class="portal-message" id="subjects-message" role="status">Loading subjects...</p>
+        <div id="subjects-list"></div>
+      </div>
+      <div id="section-enrollment" class="admin-section" hidden>
+        <div class="portal-title-row">
+          <div>
+            <p class="eyebrow">Student subject enrollment</p>
+            <h2>Enrollment Management</h2>
+          </div>
+        </div>
+        <div style="margin-top:16px;">
+          <label style="font-size:12px; color:var(--muted); margin-bottom:8px; display:block;">Select student</label>
+          <select id="enrollment-student-select" style="min-height:42px; padding:0 12px; border:1px solid var(--line); border-radius:5px; background:var(--surface); color:var(--ink); margin-bottom:8px; display:block;">
+            <option value="">Select a student</option>
+          </select>
+        </div>
+        <div style="margin-top:16px;">
+          <label style="font-size:12px; color:var(--muted); margin-bottom:8px; display:block;">Select subject</label>
+          <select id="enrollment-subject-select" style="min-height:42px; padding:0 12px; border:1px solid var(--line); border-radius:5px; background:var(--surface); color:var(--ink); margin-bottom:8px; display:block;">
+            <option value="">Select a subject</option>
+          </select>
+        </div>
+        <div id="enrollment-status" style="margin-top:16px; min-height:40px; display:none;">
+          <div id="enrollment-status-content"></div>
+        </div>
+        <div style="margin-top:16px;">
+          <button id="enrollment-grant-btn" class="button button-primary" disabled>Grant Access</button>
+          <button id="enrollment-revoke-btn" class="button button-secondary" disabled style="display:none;">Revoke Access</button>
+        </div>
+        <p class="portal-message" id="enrollment-message" role="status"></p>
+        <div id="enrollment-list"></div>
+      </div>
+      <div id="section-folders" class="admin-section" hidden>
+        <div class="portal-title-row">
+          <div>
+            <p class="eyebrow">Folder management</p>
+            <h2>Folders</h2>
+          </div>
+          <button class="button button-primary" id="btn-create-folder" type="button">Create folder <span aria-hidden="true">→</span></button>
+        </div>
+        <p class="portal-message" id="folders-message" role="status">Loading folders...</p>
+        <div id="folders-list"></div>
+      </div>
+      <div id="section-resources" class="admin-section" hidden>
+        <div class="portal-title-row">
+          <div>
+            <p class="eyebrow">Resource management</p>
+            <h2>Resources</h2>
+          </div>
+          <button class="button button-primary" id="btn-create-resource" type="button">Upload resource <span aria-hidden="true">→</span></button>
+        </div>
+        <p class="portal-message" id="resources-message" role="status">Loading resources...</p>
+        <div id="resources-list"></div>
+      </div>
+      <div id="section-announcements" class="admin-section" hidden>
+        <div class="portal-title-row">
+          <div>
+            <p class="eyebrow">Announcement management</p>
+            <h2>Announcements</h2>
+          </div>
+          <button class="button button-primary" id="btn-create-announcement" type="button">Create announcement <span aria-hidden="true">→</span></button>
+        </div>
+        <p class="portal-message" id="announcements-message" role="status">Loading announcements...</p>
+        <div id="announcements-list"></div>
+      </div>
+      <div id="section-activity" class="admin-section" hidden>
+        <div class="portal-title-row">
+          <div>
+            <p class="eyebrow">Activity monitoring</p>
+            <h2>Activity log</h2>
+          </div>
+        </div>
+        <p class="portal-message" id="activity-message" role="status">Loading activity...</p>
+        <div id="activity-list"></div>
+      </div>
+    </section>
+  </main>
+  <dialog class="preview-dialog" id="dlg-create-student" aria-labelledby="dlg-create-student-title">
+    <div class="preview-dialog-header">
+      <h2 id="dlg-create-student-title">Create student account</h2>
+      <button class="icon-button" id="dlg-create-student-close" type="button" aria-label="Close">×</button>
+    </div>
+    <form id="form-create-student" novalidate style="padding:18px; display:grid; gap:14px;">
+      <div class="field">
+        <label for="dlg-student-id">Student ID <span class="sr-only">(e.g. SEM4-2026-001)</span></label>
+        <input id="dlg-student-id" name="studentId" type="text" autocomplete="off" placeholder="SEM4-2026-001" required>
+        <span class="field-error" id="dlg-student-id-error"></span>
+      </div>
+      <div class="field">
+        <label for="dlg-student-name">Full name</label>
+        <input id="dlg-student-name" name="fullName" type="text" autocomplete="off" required>
+        <span class="field-error" id="dlg-student-name-error"></span>
+      </div>
+      <div class="field">
+        <label for="dlg-student-roll">Roll number (optional)</label>
+        <input id="dlg-student-roll" name="rollNumber" type="text" autocomplete="off" placeholder="Roll number">
+        <span class="field-error" id="dlg-student-roll-error"></span>
+      </div>
+      <p class="portal-message" id="dlg-create-student-message" role="status"></p>
+      <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:8px;">
+        <button class="button button-secondary" type="button" id="dlg-create-student-cancel">Cancel</button>
+        <button class="button button-primary" id="dlg-create-student-submit" type="submit">Create account <span aria-hidden="true">→</span></button>
+      </div>
+    </form>
+  </dialog>
+  <dialog class="preview-dialog" id="dlg-edit-student" aria-labelledby="dlg-edit-student-title">
+    <div class="preview-dialog-header">
+      <h2 id="dlg-edit-student-title">Account actions</h2>
+      <button class="icon-button" id="dlg-edit-student-close" type="button" aria-label="Close">×</button>
+    </div>
+    <form id="form-edit-student" novalidate style="padding:18px; display:grid; gap:14px;">
+      <input type="hidden" id="dlg-edit-student-id">
+      <div class="field">
+        <label><strong id="dlg-edit-student-label">Student</strong></label>
+        <p id="dlg-edit-student-detail" style="color:var(--muted); margin:4px 0 0;"></p>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="button button-secondary" type="button" id="dlg-edit-student-activate">Activate</button>
+        <button class="button button-secondary" type="button" id="dlg-edit-student-deactivate">Deactivate</button>
+        <button class="button button-primary" type="button" id="dlg-edit-student-reset">Reset password</button>
+      </div>
+      <div id="dlg-edit-student-temp" style="margin-top:12px; padding:10px; background:var(--paper); border-radius:5px; font-size:13px; font-family:monospace; color:var(--ink);"></div>
+      <div style="display:flex; justify-content:flex-end; margin-top:8px;">
+        <button class="button button-secondary" type="button" id="dlg-edit-student-cancel">Close</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog class="preview-dialog" id="dlg-create-subject" aria-labelledby="dlg-create-subject-title">
+    <div class="preview-dialog-header">
+      <h2 id="dlg-create-subject-title">Create subject</h2>
+      <button class="icon-button" id="dlg-create-subject-close" type="button" aria-label="Close">×</button>
+    </div>
+    <form id="form-create-subject" novalidate style="padding:18px; display:grid; gap:14px;">
+      <div class="field">
+        <label for="dlg-subject-name">Subject name</label>
+        <input id="dlg-subject-name" name="name" type="text" required>
+        <span class="field-error" id="dlg-subject-name-error"></span>
+      </div>
+      <div class="field">
+        <label for="dlg-subject-code">Subject code</label>
+        <input id="dlg-subject-code" name="subject_code" type="text" placeholder="e.g. SUB1">
+        <span class="field-error" id="dlg-subject-code-error"></span>
+      </div>
+      <div class="field">
+        <label for="dlg-subject-description">Description (optional)</label>
+        <textarea id="dlg-subject-description" name="description" rows="3"></textarea>
+        <span class="field-error" id="dlg-subject-description-error"></span>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:8px;">
+        <button class="button button-secondary" type="button" id="dlg-create-subject-cancel">Cancel</button>
+        <button class="button button-primary" id="dlg-create-subject-submit" type="submit">Create <span aria-hidden="true">→</span></button>
+      </div>
+    </form>
+  </dialog>
+  <dialog class="preview-dialog" id="dlg-create-folder" aria-labelledby="dlg-create-folder-title">
+    <div class="preview-dialog-header">
+      <h2 id="dlg-create-folder-title">Create folder</h2>
+      <button class="icon-button" id="dlg-create-folder-close" type="button" aria-label="Close">×</button>
+    </div>
+    <form id="form-create-folder" novalidate style="padding:18px; display:grid; gap:14px;">
+      <input type="hidden" id="dlg-folder-subject-id">
+      <div class="field">
+        <label for="dlg-folder-name">Folder name</label>
+        <input id="dlg-folder-name" name="folder_name" type="text" required>
+        <span class="field-error" id="dlg-folder-name-error"></span>
+      </div>
+      <div class="field">
+        <label for="dlg-folder-description">Description (optional)</label>
+        <textarea id="dlg-folder-description" name="description" rows="3"></textarea>
+        <span class="field-error" id="dlg-folder-description-error"></span>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:8px;">
+        <button class="button button-secondary" type="button" id="dlg-create-folder-cancel">Cancel</button>
+        <button class="button button-primary" id="dlg-create-folder-submit" type="submit">Create <span aria-hidden="true">→</span></button>
+      </div>
+    </form>
+  </dialog>
+  <dialog class="preview-dialog" id="dlg-create-resource" aria-labelledby="dlg-create-resource-title">
+    <div class="preview-dialog-header">
+      <h2 id="dlg-create-resource-title">Upload resource</h2>
+      <button class="icon-button" id="dlg-create-resource-close" type="button" aria-label="Close">×</button>
+    </div>
+    <form id="form-create-resource" novalidate style="padding:18px; display:grid; gap:14px;">
+      <div class="field">
+        <label for="dlg-resource-subject">Subject</label>
+        <select id="dlg-resource-subject" required>
+          <option value="">Select a subject</option>
+        </select>
+        <span class="field-error" id="dlg-resource-subject-error"></span>
+      </div>
+      <div class="field">
+        <label for="dlg-resource-folder">Folder (optional)</label>
+        <select id="dlg-resource-folder">
+          <option value="">No folder (root)</option>
+        </select>
+        <span class="field-error" id="dlg-resource-folder-error"></span>
+      </div>
+      <div class="field">
+        <label for="dlg-resource-title">Resource title</label>
+        <input id="dlg-resource-title" name="title" type="text" required>
+        <span class="field-error" id="dlg-resource-title-error"></span>
+      </div>
+      <div class="field">
+        <label for="dlg-resource-file">File</label>
+        <input id="dlg-resource-file" name="file" type="file" required accept=".pdf,.ppt,.pptx,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png,.txt,.zip">
+        <span class="field-error" id="dlg-resource-file-error"></span>
+      </div>
+      <div style="display:flex; gap:12px; align-items:center;">
+        <label style="font-size:12px; color:var(--muted); margin:0; cursor:pointer; display:flex; align-items:center; gap:6px;">
+          <input id="dlg-resource-allow-preview" type="checkbox" checked> Allow preview
+        </label>
+        <label style="font-size:12px; color:var(--muted); margin:0; cursor:pointer; display:flex; align-items:center; gap:6px;">
+          <input id="dlg-resource-allow-download" type="checkbox" checked> Allow download
+        </label>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:8px;">
+        <button class="button button-secondary" type="button" id="dlg-create-resource-cancel">Cancel</button>
+        <button class="button button-primary" id="dlg-create-resource-submit" type="submit">Upload <span aria-hidden="true">→</span></button>
+      </div>
+    </form>
+  </dialog>
+  <dialog class="preview-dialog" id="dlg-create-announcement" aria-labelledby="dlg-create-announcement-title">
+    <div class="preview-dialog-header">
+      <h2 id="dlg-create-announcement-title">Create announcement</h2>
+      <button class="icon-button" id="dlg-create-announcement-close" type="button" aria-label="Close">×</button>
+    </div>
+    <form id="form-create-announcement" novalidate style="padding:18px; display:grid; gap:14px;">
+      <div class="field">
+        <label for="dlg-announcement-title">Title</label>
+        <input id="dlg-announcement-title" name="title" type="text" required>
+        <span class="field-error" id="dlg-announcement-title-error"></span>
+      </div>
+      <div class="field">
+        <label for="dlg-announcement-content">Content</label>
+        <textarea id="dlg-announcement-content" name="content" rows="4" required></textarea>
+        <span class="field-error" id="dlg-announcement-content-error"></span>
+      </div>
+      <label style="font-size:12px; color:var(--muted); margin:0; cursor:pointer; display:flex; align-items:center; gap:6px;">
+        <input id="dlg-announcement-publish" type="checkbox" checked> Publish immediately
+      </label>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:8px;">
+        <button class="button button-secondary" type="button" id="dlg-create-announcement-cancel">Cancel</button>
+        <button class="button button-primary" id="dlg-create-announcement-submit" type="submit">Create <span aria-hidden="true">→</span></button>
+      </div>
+    </form>
+  </dialog>
+  <style>
+    .admin-nav { display:grid; gap:6px; margin-top:20px; }
+    .admin-nav-button { border:0; background:transparent; color:var(--ink); text-align:left; padding:10px 14px; border-radius:5px; cursor:pointer; font-size:14px; }
+    .admin-nav-button.active { background:color-mix(in srgb, var(--lime) 30%, var(--surface)); font-weight:750; }
+    .admin-nav-button:hover { background:var(--line); }
+    .admin-section { display:none; }
+    .admin-section:not([hidden]) { display:block; }
+    .field { display:flex; flex-direction:column; gap:4px; }
+    .field label { font-size:13px; font-weight:750; color:var(--ink); }
+    .field input, .field select, .field textarea { min-height:42px; padding:0 12px; border:1px solid var(--line); border-radius:5px; background:var(--surface); color:var(--ink); }
+    .field textarea { min-height:80px; resize:vertical; }
+    .field-error { min-height:16px; display:block; margin-top:4px; color:var(--danger); font-size:12px; }
+    .portal-message { margin:16px 0; color:var(--muted); font-size:14px; }
+    .portal-message.is-error { color:var(--danger); }
+    .portal-message.is-success { color:var(--green); }
+  </style>
+</body>
+</html>

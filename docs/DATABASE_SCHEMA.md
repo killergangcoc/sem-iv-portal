@@ -34,7 +34,7 @@ Append-only audit records for future trusted operations. JSONB metadata is const
 
 ### `announcements`
 
-Stores published and unpublished notices. Published notices require `published_at`.
+Stores published and unpublished notices. Migration `006_announcement_published_at_constraint.sql` enforces that published notices have `published_at`. It aborts without changing data if existing published rows lack a timestamp.
 
 ## Relationships
 

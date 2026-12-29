@@ -16,4 +16,4 @@ values
   ('Subject 4', null, 'SUB4', 4, true, null),
   ('Subject 5', null, 'SUB5', 5, true, null),
   ('Subject 6', null, 'SUB6', 6, true, null)
-on conflict (subject_code) do nothing;
+on conflict (subject_code) where subject_code is not null do nothing;
