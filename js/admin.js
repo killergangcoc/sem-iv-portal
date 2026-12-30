@@ -104,7 +104,7 @@ let allEnrollmentSubjects = [];
         .from("profiles")
         .select("id, full_name, student_id, account_status")
         .eq("role", "student")
-        .is("deleted_at", null);
+        .eq("account_status", "active");
       if (error) throw error;
       allEnrollmentStudents = data ?? [];
       renderEnrollmentStudents();
@@ -137,6 +137,14 @@ let allEnrollmentSubjects = [];
   // ---------- Enrollment subjects ----------
   const loadEnrollmentSubjects = async (studentId) => {
     try {
+      if (!studentId) {
+        // No student selected — clear subjects display and return early
+        allEnrollmentSubjects = [];
+        const emptySet = new Set();
+        renderEnrollmentSubjects(emptySet);
+        setMessage("#enrollment-message", "Select a student to view subjects.", true);
+        return;
+      }
       const { data, error } = await supabase
         .from("student_subjects")
         .select("subject_id")
